@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>School Podcast Club</title>
+<link rel="stylesheet" href="radio.css">
+</head><body><main><header><div>Styles of Podcasts</div><h1>School Podcast Club</h1><div class="studio" aria-hidden="true"><span class="studio-window"></span><span class="studio-sign">ON AIR</span><span class="studio-mic"></span><span class="studio-desk"></span></div></header><aside id="board"></aside><section id="screen" class="panel"></section><audio id="home-music" src="home-loop.mp3" preload="auto" loop></audio></main>
+<script src="questions.js"></script>
+<script>
+const styles=['Interview','Solo','Co-Hosted'];
+const modes=[['🎧','Podcast Detective','Listen to a school podcast and guess its style.'],['🛠','Fix the Podcast','Choose the line that fits the podcast.'],['🧩','Script Shuffle','Put the script cards in the right order.']];
+const clips=[
+ [
+  [0,[['Mia is our guest today. Mia, what do you do at break time?','I play games with my friends.']]],
+  [1,[['Today I have a tip for packing your school bag. Put your big books in first. Put your pencil case on top.']]],
+  [1,[['Let me tell you about our school library. You can read there at lunch. You also can borrow books from there.']]],
+  [2,[['I think we should have more time to play.','I agree. I want to finish our game.','Let’s ask our teacher about it.']]],
+  [0,[['Our guest today is Mia. Mia, what do you like to draw in art class?','I like to draw cats.']]]
+ ],
+ [
+  [2,[['Today we’re talking about school lunch. I like soup.','I like noodles more. What about you?','I like noodles too, especially on Fridays.']]],
+  [0,[['Today our guest helps in the library. What do you do there?','I put books back.','What part is hard?','Some books are hard to reach.']]],
+  [1,[['Today I want to share my favorite place at school. It is the art room. I like the bright colors and the big tables.']]],
+  [0,[['Our guest today is in the music club. What do you play?','I play the drums.','When do you practice?','Every Tuesday after class.']]],
+  [2,[['I like to watch the flowers in our school garden.','Cool! Let’s go watch the flowers during break time.']]]
+ ]
+];
+const detectiveTopics=[
+  ['School lunch','Art class','The school library'],
+  ['Helping in the library','Playing at break time','Music club'],
+  ['A favorite room at school','School lunch','Class pets'],
+  ['Music club','Art class','The school garden'],
+  ['The school garden','School bags','The school library']
+];
+const fixes=[
+ [['Interview · School lunch','Host: [missing line] · Guest: I like the noodles.', ['What is your favorite school lunch?','Where is your school bag?'],'Ask a question that the guest’s answer fits.'],['Solo · School library','Today I have a tip for finding books. [missing line]', ['Look for the signs on the shelves.','Welcome, guest! What do you think?'],'A solo host speaks directly to listeners.'],['Solo · Break Time','I kicked the ball. It rolled under a bench. [missing line]', ['Then my friend helped me get it back.','Would you like to be our guest?'],'Continue the events of the story.']],
+ [['Interview · School lunch','Guest: I love to make curry with my dad. · Host: [missing line]', ['What do you and your dad put in the curry?','Do you know when class starts?','Thanks for listening, everyone!','What is your favorite food?'],'A follow-up picks up a detail the guest just mentioned.'],['Co-hosted Conversation · Break Time','Host A: I like quiet games at break time. · Host B: [missing line]', ['Me too. I bring a deck of cards. What do you play?','Thanks for being our guest today.','One day, a prince walked into a castle.','First, write your name on your homework.'],'A co-host responds and adds their own idea.'],['Solo · Lost and found','I found a yellow umbrella by the stairs. [missing line]', ['I asked everyone in my class if it was theirs.','How do you like being our guest?','Here are my top three lunch tips.','Welcome back, co-host!'],'Choose what the speaker did next to find the owner.']]];
+const scripts=[
+ [['Interview · School clubs',['Welcome! Today our guest is Mia.','What club are you in?','I am in the art club.']],['Solo · Break Time',['One day at break time, I took my kite outside.','A strong wind blew it into a tree.','My teacher helped me get it down.']],['Solo · School bags',['Hello, everyone. I would like to share a tip for packing your bag.','First, check your classes for tomorrow.','Then pack only the things you need.']]],
+ [['Interview · Art class',['Welcome! Today our guest is Mia.','Mia, what do you make in art class?','I make paper animals.','Which animal is your favorite?','My favorite is the paper fox.'],['Thanks for sharing, Mia!','And that is how the fox found its way home.']],['Solo · The missing key',['On Tuesday, I lost my locker key.','First, I checked my bag.','Then I looked under my desk.','Finally, my friend found it by the door.','I put it back in my pocket.'],['From then on, I kept my key in a zipper pocket.','Thanks for joining us as our guest!']],['Co-hosted Conversation · Class pets',['Welcome! Let’s talk about class pets.','I think a fish would be easy to care for.','I agree, but I want to keep a hamster more.','Good idea. How could we share the work?','We could take turns each week.'],['Thanks for listening to both of our ideas!','And then the hamster ran away into the forest.']]]];
+fixes[0].push(
+  ['Co-hosted Conversation · Class pets','Host A: I like rabbits. · Host B: [missing line]',['I do too! They have long ears.','Thanks for being our guest.'],'The second host shares an idea.'],
+  ['Interview · Art class','Host: [missing line] · Guest: I like to draw my dog.',['What do you like to draw?','When do you eat lunch?'],'Ask a question about drawing.']
+);
+fixes[1].push(
+  ['Solo · School bags','I have a tip for packing your school bag. Put your books in first. [missing line]',['Then put your pencil case on top.','What did you eat today?','Thanks for coming, Ava!','Once there was a cat.'],'The host adds a step to the tip.'],
+  ['Interview · Music class','Guest: I play the drums in music class. · Host: [missing line]',['What song do you like to play on the drums?','Do you like school lunch?','First, open your book.','See you next week!'],'Ask about what the guest said.']
+);
+scripts[0].push(
+  ['Co-hosted Conversation · School lunch',['Today we’re talking about school lunch. I love rice.','I like rice too, but noodles are my favorite.','Both sound good.']],
+  ['Interview · Music class',['Welcome to our show. Our guest today is Mia.','Mia, what do you play in music class?','I play the drums.']]
+);
+scripts[1].push(
+  ['Solo · Getting ready for class',['Today I’ll share how I get ready for class.','I start by putting my bag by my desk.','Next, I take out my book.','Then I get my pencil ready.','Now I’m ready to learn.'],['Please share with me your tips for getting ready for class.','Thanks for being our guest!']],
+  ['Interview · School lunch',['Welcome! Today our guest is Leo.','Leo, what school lunch do you like?','I like curry rice.','What else do you like?','I also like pasta.'],['Thanks for talking with us, Leo!','Once upon a time, there was a school.']]
+);
+clips[0].push([2,[['I like to read books about dogs.','I like books about cats. Let’s look for both in the library.']]]);
+clips[1].push([0,[['Today our guest is the classroom helper of this week. What do you do after class?','I clean the board.','Do you clean it by yourself?','No. Amy always helps me with the cleaning.']]]);
+detectiveTopics.push(['Classroom jobs','School lunch','The music club']);
+fixes[0].push(['Interview · Library books','Host: [missing line] · Guest: I like books about animals.',['What books do you like?','Where is your lunch?'],'Ask about books.']);
+fixes[1].push(['Co-hosted Conversation · Art class','Host A: I want to paint the sky. · Host B: I want to paint the trees. [missing line]',['Let’s put our pictures together.','What time do you eat lunch?','Thank you for being our guest.','Then the dog ran home.'],'Respond to both ideas about painting.']);
+scripts[0].push(['Solo · Library books',['Today I’ll tell you how to find a book in the library.','First, find the number of the book on the computer.','Then match the number on the book from the shelf.']]);
+scripts[1].push(['Interview · Break time',['Welcome! Our guest today is Mia.','Mia, what do you do at break time?','I play hand games with friends.','Can you play with just one friend?','Yes, two people can play.'],['That sounds fun. Let\'s play together next time.','And then the bus drove away.']]);
+addQuestionBanks(clips, detectiveTopics, fixes, scripts);
+const recordedFixLines = new Set([
+  '0-0-1', '0-1-0', '0-2-0', '0-3-0', '0-4-1', '0-5-1',
+  '1-0-0', '1-1-0', '1-2-0', '1-3-0', '1-4-0', '1-5-0', '1-5-1',
+  '0-6-1', '0-7-1', '0-8-0', '0-9-0', '0-10-1', '0-11-0', '0-12-0',
+  '0-13-1', '0-14-0', '0-15-0', '0-16-1', '0-17-0', '0-18-1', '0-19-0',
+  '1-6-0', '1-7-0', '1-8-0', '1-9-0', '1-10-0', '1-11-0', '1-12-0',
+  '1-13-0', '1-14-0', '1-15-0', '1-16-0', '1-17-0', '1-18-0', '1-19-0'
+]);
+const narratedSoloTopics=new Set(['Solo · Break Time','Solo · Lost and found','Solo · The missing key']);
+const names=['Leo','Mia'];
+function avatar(person){
+  return '<img class="avatar illustrated-avatar" src="'+(person===1?'mia':'leo')+'.webp" alt="">';
+}
+function bubble(line,role,person,audioButton='',answer=null){
+  const blank=answer===null?'<span class="blank-line" role="img" aria-label="Missing line">__________</span>':'<strong class="filled-answer">'+safe(answer)+'</strong>';
+  return '<div class="speech person-row-'+person+'">'+avatar(person)+'<div class="bubble"><strong>'+safe(role)+'</strong><span>'+safe(line).replace('[missing line]',()=>blank)+'</span></div>'+audioButton+'</div>';
+}
+function isBreakTimeSolo(q){return q[0]==='Solo · Break Time'}
+function fixLines(q){
+  return q[1].split(' · ').map(line=>{
+    const match=line.match(/^(Host A|Host B|Host|Guest): (.*)$/);
+    if(isBreakTimeSolo(q))return {role:'Host',text:line,person:1};
+    const role=match?match[1]:narratedSoloTopics.has(q[0])?'Narrator':'Host';
+    return {role,text:match?match[2]:line,person:['Guest','Host B','Narrator'].includes(role)?1:0};
+  });
+}
+// Preserve the announced Guest filenames after moving the blank Host line first.
+function fixRecordingKey(questionId, bubbleIndex) {
+  const reordered = ['1-6','1-9','1-12','1-18'].includes(questionId);
+  return questionId+'-'+(reordered ? 1-bubbleIndex : bubbleIndex);
+}
+function fixDialogue(q){
+  return '<div class="comic'+(isBreakTimeSolo(q)?' solo-transcript':'')+'">'+fixLines(q).map(({role,text,person},i)=>{
+    const listen=recordedFixLines.has(fixRecordingKey(state.questionId,i))?
+      '<button type="button" class="bubble-audio" aria-label="Play '+safe(role)+' line" onclick="playFixLine('+i+')"><span aria-hidden="true">🔊</span></button>':'';
+    return bubble(text,role,person,listen);
+  }).join('')+'</div><p id="fix-audio-status" role="status"></p>';
+}
+const fixAudio=new Audio();
+function playFixLine(index){
+  if(mode!==1||state?.phase!=='answer'||!recordedFixLines.has(fixRecordingKey(state.questionId,index)))return;
+  fixAudio.pause();
+  fixAudio.src=''+fixRecordingKey(state.questionId,index)+'.mp3?v=recordings-3';
+  const question=state;
+  const requestedSource=fixAudio.src;
+  document.querySelector('#fix-audio-status').textContent='';
+  fixAudio.play().catch(error=>{
+    if(error.name!=='AbortError'&&state===question&&fixAudio.src===requestedSource){
+      const status=document.querySelector('#fix-audio-status');
+      if(status)status.textContent='Audio is unavailable. Please try again.';
+    }
+  });
+}
+function scriptSpeaker(q,i){
+  let role='Host', person=0;
+  if(q[0].startsWith('Interview')&&[2,4].includes(i)){role='Guest';person=1}
+  if(narratedSoloTopics.has(q[0])){role='Narrator';person=1}
+  if(q[0].startsWith('Co-hosted')){person=i%2;role=person?'Host B':'Host A'}
+  return {role,person};
+}
+function scriptCard(q,i){
+  const {person}=scriptSpeaker(q,i);
+  return '<span class="script-card">'+avatar(person)+'<span>'+safe(q[1][i])+'</span></span>';
+}
+const bonuses=[
+  ['Radio Fader','Light up the recording studio.','Go On Air','fader'],
+  ['Paper Plane Delivery','Fly to a school mailbox.','Launch','plane'],
+  ['School Supplies Wheel','Spin to find a school supply.','Spin','lunch'],
+  ['Capsule Surprise','Open a surprise capsule.','Turn Knob','capsule']
+];
+const slots=[1,2,3,4,5];
+function scene(index, phase='idle', points=0, thumbnail=false){
+  const running=phase==='spin';
+  const revealed=phase==='done';
+  const cls='scene '+bonuses[index][3]+' '+phase+(thumbnail?' thumbnail':'');
+  let art;
+  if(index===0){
+    art='<div class="air-sign">ON AIR</div><div class="scene-mic"></div><div class="console"><div class="fader-track"><i></i></div><div class="meter">'+slots.map(n=>'<span class="'+(revealed&&n<=points?'lit':'')+'" style="--i:'+n+'">+'+n+'</span>').join('')+'</div></div>';
+  }else if(index===1){
+    art='<div class="hall-floor"></div><div class="mailboxes">'+slots.map(n=>'<div class="mailbox '+(revealed&&n===points?'lit':'')+'"><i></i><b>+'+n+'</b></div>').join('')+'</div><div class="paper-plane"></div>';
+  }else if(index===2){
+    const supplies=['backpack','notebook','pencil-case','scissors','colored-pencils'];
+    art='<div class="pointer"></div><div class="food-wheel" style="--angle:'+((running||revealed)?(1080-(points-1)*72):0)+'deg">'+slots.map(n=>'<span style="--sector:'+((n-1)*72)+'deg"><img src="'+supplies[n-1]+'-clear.webp" alt=""><b>+'+n+'</b></span>').join('')+'</div>';
+  }else{
+    art='<div class="machine"><div class="glass">'+slots.map(n=>'<i style="--i:'+n+'"></i>').join('')+'</div><div class="knob"></div><div class="chute"></div></div><div class="prize-ball"></div><div class="capsule-lid"></div>'+(revealed?'<div class="prize-card">+'+points+'</div>':'');
+  }
+  if(index===3&&phase==='ready'){
+    art=art.replace('<div class="prize-ball"></div>','<button type="button" class="prize-ball open-capsule" aria-label="Open Capsule" onclick="award()"></button>');
+  }
+  return '<div class="'+cls+'" '+(phase==='ready'?'':'aria-hidden="true"')+' style="--target:' +(12+(Math.max(1,points)-1)*19)+'%">'+art+'</div>';
+}
+function rewardMarkup(s){
+  if(s.bonus===null) return '<div class="grid bonus-grid">'+bonuses.map(([title,desc],i)=>btn(scene(i,'idle',0,true)+'<strong>'+title+'</strong><span>'+desc+'</span>','selectValue(\'bonus\','+i+')','card bonus-card')).join('')+'</div>';
+  const [title,,action]=bonuses[s.bonus];
+  const phase=s.phase==='done'?'done':s.step===2?'spin':s.step===1?'ready':s.step===3?'dispense':'idle';
+  const art='<h3>'+title+'</h3>'+scene(s.bonus,phase,s.pendingPoints);
+  if(s.phase==='done')return art;
+  if(s.step===1)return art+'<p>Tap the capsule to open it.</p>';
+  const busy=s.step===2||s.step===3;
+  return art+'<div class="row">'+btn(busy?'In Motion…':action,'operate()','primary pull',busy)+(s.step===0?btn('Choose Another Bonus','selectValue(\'bonus\',null)'):'')+'</div>';
+}
+const screen=document.querySelector('#screen'),board=document.querySelector('#board');
+const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let serial=0;
+function createTeam(name){return {id:'team-'+Date.now().toString(36)+'-'+serial++,name,score:0}}
+const teams=['A','B','C','D'].map(n=>createTeam('Team '+n));
+let active=teams[0].id,mode=-1,level=0,questionsPerTeam=1,round,state;
+function teamById(id){return teams.find(team=>team.id===id)}
+let soundOn=true;
+let audioContext;
+function sound(kind='click'){
+  if(!soundOn||!window.AudioContext)return;
+  try{
+    audioContext??=new window.AudioContext();
+    if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+    const notes=kind==='reward'?[440,620,790]:[330];
+    notes.forEach((pitch,index)=>{
+      const time=audioContext.currentTime+index*.075;
+      const wave=audioContext.createOscillator(),volume=audioContext.createGain();
+      wave.type=kind==='click'?'triangle':'sine';
+      wave.frequency.value=kind==='click'?620:pitch;
+      volume.gain.setValueAtTime(.0001,time);
+      volume.gain.exponentialRampToValueAtTime(kind==='click'?.15:.17,time+.012);
+      volume.gain.exponentialRampToValueAtTime(.0001,time+.065);
+      wave.connect(volume).connect(audioContext.destination);
+      wave.start(time);wave.stop(time+.07);
+    });
+  }catch{}
+}
+const correctAudio=new Audio('correct.wav');
+correctAudio.preload='auto';
+const incorrectAudio=new Audio('error.wav');
+incorrectAudio.preload='auto';
+function playCue(audio){
+  if(!soundOn)return;
+  audio.pause();
+  audio.currentTime=0;
+  audio.play().catch(()=>{});
+}
+const homeMusic=document.querySelector('#home-music');
+homeMusic.volume=.18;
+function syncHomeMusic(){
+  if(!soundOn||mode>=0){homeMusic.pause();return}
+  if(homeMusic.paused)homeMusic.play().catch(()=>{});
+}
+document.addEventListener('click',event=>{
+  const target=event.target.closest('button, summary');
+  if(mode<0&&target?.id!=='sound-toggle'&&!target?.classList.contains('game-card'))syncHomeMusic();
+  if(target&&!target.disabled&&target.id!=='sound-toggle'&&!target.classList.contains('bubble-audio')&&!target.classList.contains('check-answer'))sound();
+},true);
+function soundLabel(){return soundOn?'Sound on. Mute sound effects.':'Sound off. Unmute sound effects.'}
+function soundIcon(){return '<span aria-hidden="true">'+(soundOn?'🔔':'🔕')+'</span>'}
+function toggleSound(){
+  soundOn=!soundOn;
+  if(!soundOn){incorrectAudio.pause();correctAudio.pause()}
+  if(!soundOn&&audioContext)audioContext.suspend().catch(()=>{});
+  sound();
+  const toggle=document.querySelector('#sound-toggle');
+  toggle.innerHTML=soundIcon();
+  toggle.setAttribute('aria-pressed',String(soundOn));
+  toggle.setAttribute('aria-label',soundLabel());
+  toggle.title=soundLabel();
+  syncHomeMusic();
+}
+function btn(text,action,cls='',disabled=false){return '<button type="button" class="'+cls+'" onclick="'+action+'" '+(disabled?'disabled':'')+'>'+text+'</button>'}
+function showBoard(){
+  const wasOpen=board.querySelector('details')?.open;
+  board.innerHTML='<div class="row"><strong>Team Scores</strong>'+teams.map(t=>'<span class="score">'+safe(t.name)+' <b>'+t.score+'</b></span>').join('')+(mode<0?btn('Reset Scores','openReset()','score-reset'):'')+'<button id="sound-toggle" type="button" aria-label="'+soundLabel()+'" title="'+soundLabel()+'" aria-pressed="'+soundOn+'" onclick="toggleSound()">'+soundIcon()+'</button>' +'</div>'+resetPrompt();
+  if(mode>=0)return;
+  board.innerHTML+='<details '+(wasOpen?'open':'')+'><summary>Team Settings</summary><form id="teamForm"><p><label for="questions-per-team">Each team answers</label> <select id="questions-per-team" aria-label="Questions per team per game" onchange="questionsPerTeam=Number(this.value)">'+[1,2,3].map(n=>'<option value="'+n+'" '+(n===questionsPerTeam?'selected':'')+'>'+n+(n===1?' question':' questions')+'</option>').join('')+'</select> per game.</p><div class="team-list">'+teams.map((t,i)=>'<div class="team-edit"><label for="team-name-'+i+'">Team '+(i+1)+' Name</label><input id="team-name-'+i+'" required maxlength="32" value="'+safe(t.name)+'">'+btn('Remove','removeTeam('+i+')','',teams.length<=2).replace('<button ','<button aria-label="Remove '+safe(t.name)+'" ')+'</div>').join('')+'</div><div class="row"><button class="primary" type="submit">Save</button>'+btn('Add Team','addTeam()','',teams.length>=6)+'</div><p id="team-message" role="status"></p></form></details>';
+  document.querySelector('#teamForm').onsubmit=e=>{
+    e.preventDefault();
+    if(!applyNames())return;
+
+    board.querySelector('details').open=false;
+    showBoard();
+    board.querySelector('summary')?.focus();
+  };
+}
+function applyNames(){
+  const fields=teams.map((_,i)=>document.querySelector('#team-name-'+i));
+  if(!fields.every(Boolean))return true;
+  const edited=fields.map(f=>f.value.trim());
+  if(edited.some(name=>!name)){
+    document.querySelector('#team-message').textContent='Enter a name for each team.';
+    return false;
+  }
+  teams.forEach((team,i)=>{team.name=edited[i]});
+  return true;
+}
+function addTeam(){
+  if(teams.length>=6||!applyNames())return;
+  const name=['A','B','C','D','E','F'].map(c=>'Team '+c).find(n=>!teams.some(t=>t.name===n));
+  teams.push(createTeam(name||'New Team'));showBoard();
+  document.querySelector('#team-name-'+(teams.length-1))?.focus();
+}
+function removeTeam(index){
+  if(teams.length<=2||!applyNames())return;
+  const [removed]=teams.splice(index,1);
+  if(active===removed.id)active=teams[0].id;
+  showBoard();
+  document.querySelector('#team-name-'+Math.min(index,teams.length-1))?.focus();
+}
+let confirmReset=false;
+function resetPrompt(){
+  return mode<0&&confirmReset?'<div class="feedback reset-prompt" role="group" aria-label="Reset all team scores to zero?"><strong>Reset all team scores to zero?</strong><div class="row">'+btn('Yes, Reset Scores','resetScores()','primary')+btn('Cancel','cancelReset()')+'</div></div>':'';
+}
+function openReset(){confirmReset=true;showBoard();board.querySelector('.reset-prompt button:last-child')?.focus()}
+function cancelReset(){confirmReset=false;showBoard();board.querySelector('button[onclick="openReset()"]')?.focus()}
+function resetScores(){
+  if(mode>=0||!confirmReset)return;
+  teams.forEach(team=>{team.score=0});
+
+  cancelReset();
+}
+function shuffle(xs){xs=[...xs];for(let i=xs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[xs[i],xs[j]]=[xs[j],xs[i]]}return xs}
+function home(){stop();cancelBonusTimers();state=null;round=null;mode=-1;syncHomeMusic();document.body.classList.remove('playing');showBoard();screen.innerHTML='<h2>Choose a Game</h2><div class="grid">'+modes.map(([icon,title,desc],i)=>btn('<span class="game-art art-'+i+'" aria-hidden="true"><i></i></span><strong>'+title+'</strong><span>'+desc+'</span>','start('+i+')','card game-card')).join('')+'</div>'}
+function stop(){playRequest++;fixAudio.pause();incorrectAudio.pause();correctAudio.pause();window.speechSynthesis?.cancel()}
+const questionBanks=[clips,fixes,scripts].flat();
+function start(game) {
+  if (mode < 0) level = 0;
+  mode = game;
+  const teamOrder = teams.map(team => team.id);
+  const bank = questionBanks[mode * 2 + level];
+  round = {
+    teamOrder,
+    deck: shuffle(bank.map((_, index) => index)),
+    index: 0,
+    total: teamOrder.length * questionsPerTeam
+  };
+  active = teamOrder[0];
+  syncHomeMusic();
+  document.body.classList.add('playing');
+  showBoard();
+  loadQuestion();
+}
+function loadQuestion() {
+  stop();
+  cancelBonusTimers();
+  const sourceIndex = round.deck.shift();
+  const question = questionBanks[mode * 2 + level][sourceIndex];
+  const questionId = level + '-' + sourceIndex;
+  state = {
+    question, questionId, index: round.index, total: round.total,
+    answer: null, topic: null, cards: [], order: [], phase: 'answer',
+    errors: {}, bonus: null, step: 0, heard: false, playing: false, audioError: false
+  };
+  if (mode === 0) {
+    state.options = shuffle(level ? [0,1,2] : [question[0],(question[0]+1)%3]);
+    if (level) {
+      state.topics = detectiveTopics[sourceIndex];
+      state.topicOrder = shuffle([0,1,2]);
+    }
+  }
+  if (mode === 1) state.options = shuffle(question[2].map((_,i) => i));
+  if (mode === 2) {
+    state.cards = shuffle(question[1].map((_,i) => i));
+    if (state.cards.every((card,index) => card === index)) state.cards.reverse();
+    if (level) state.options = shuffle([0,1]);
+  }
+  render();
+}
+function changeLevel(n) {
+  if (state.phase === 'reward' || level === n) return;
+  level = n;
+  start(mode);
+  screen.querySelector('#level')?.focus();
+}
+function canSkip() {
+  return round.deck.length > round.total - round.index - 1;
+}
+function skip() {
+  if (state.phase !== 'answer' || !canSkip()) return;
+  loadQuestion();
+  (screen.querySelector('.skip-next:not(:disabled)') || screen.querySelector('#level'))?.focus();
+}
+function next() {
+  const choosingBonus = state?.phase === 'reward' && state.bonus === null;
+  if (state?.phase !== 'done' && !choosingBonus) return;
+  round.index++;
+  if (round.index === round.total) {
+    stop();
+    cancelBonusTimers();
+    state.phase = 'complete';
+    render();
+    screen.querySelector('.game-complete')?.focus();
+    return;
+  }
+  active = round.teamOrder[round.index % round.teamOrder.length];
+  loadQuestion();
+  screen.querySelector('.question-count')?.focus();
+}
+function selectValue(key,value){state[key]=value;delete state.errors[key];render()}
+function chooseCard(id){if(state.heard&&!state.order.includes(id)){selectValue('order',[...state.order,id])}}
+let playRequest=0;
+function speak(){
+  const current=state, game=mode;
+  if(current.playing)return;
+  stop();
+  const request=playRequest;
+  const valid=()=>request===playRequest&&state===current&&current.phase==='answer';
+  const finish=failed=>{
+    if(!valid())return;
+    current.playing=false;
+    current.audioError=failed;
+    if(game===2&&!failed)current.heard=true;
+    render();
+    screen.querySelector('.listen-button:not(:disabled)')?.focus();
+  };
+  current.playing=true;
+  current.audioError=false;
+  render();
+  setTimeout(()=>{
+    if(!valid())return;
+    const speech=window.speechSynthesis;
+    if(!speech||typeof SpeechSynthesisUtterance!=='function'){finish(true);return}
+    const voices=speech.getVoices().filter(voice=>voice.lang.toLowerCase().startsWith('en'));
+    const lines=game===0?current.question[1].flat():current.question[1];
+    const personAt=index=>game===0?(current.question[0]===1?0:index%2):scriptSpeaker(current.question,index).person;
+    function say(index){
+      if(!valid())return;
+      if(index===lines.length){finish(false);return}
+      const person=personAt(index);
+      const utterance=new SpeechSynthesisUtterance(lines[index]);
+      utterance.lang='en-US';
+      if(voices.length)utterance.voice=voices[person%Math.min(2,voices.length)];
+      utterance.pitch=person?.99:.81;
+      utterance.rate=level?.91:.8;
+      const watchdog=setTimeout(()=>{if(valid()){finish(true);stop()}},Math.max(10000,lines[index].length*250));
+      utterance.onend=()=>{clearTimeout(watchdog);say(index+1)};
+      utterance.onerror=()=>{clearTimeout(watchdog);finish(true)};
+      try{speech.speak(utterance)}catch{clearTimeout(watchdog);finish(true)}
+    }
+    say(0);
+  },soundOn?105:0);
+}
+function audioControls(s){
+  const title=s.playing?'Playing Audio…':s.heard?'Replay Audio':'Play Audio';
+  let html=btn(title,'speak()','primary listen-button',s.playing);
+  if(s.audioError){
+    html+='<p role="status">Audio is unavailable. Try again, or ask your teacher for help.</p>';
+    if(mode===2&&!s.heard)html+=btn('Start Sorting','selectValue(\'heard\',true)');
+  }
+  return html;
+}
+function choices(items,key){
+  return '<div class="answers">'+items.map(([id,label])=>{
+    const wrong=state.errors[key]&&state[key]===id;
+    return '<button type="button" class="'+(wrong?'wrong-choice':'')+'" aria-pressed="'+(state[key]===id)+'" onclick="selectValue(\''+key+'\','+id+')">'+safe(label)+(wrong?' <span class="retry-label" role="img" aria-label="Incorrect">✕</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+function audioPanel(s){
+  return '<div class="listen-art"><span aria-hidden="true">🎙️</span>'+audioControls(s)+'</div>';
+}
+function render(){const s=state,q=s.question,locked=s.phase==='reward';let content='<div class="row game-toolbar"><div class="toolbar-field"><label for="team">Your Team</label><select id="team" onchange="active=this.value">'+teams.map(t=>'<option value="'+safe(t.id)+'" '+(t.id===active?'selected':'')+'>'+safe(t.name)+'</option>').join('')+'</select></div><div class="toolbar-field"><label for="level">Level</label><select id="level" onchange="changeLevel(Number(this.value))" '+(locked?'disabled':'')+'><option value="0" '+(level===0?'selected':'')+'>Basic</option><option value="1" '+(level===1?'selected':'')+'>Challenge</option></select></div>'+btn('Back to Home','home()','back-home')+'</div><h2>'+modes[mode][1]+'</h2>'+(s.phase==='complete'?'':'<p class="question-count" tabindex="-1">Question '+(s.index+1)+' of '+s.total+'</p>');
+if(s.phase==='complete'){
+screen.innerHTML=content+'<h3 class="game-complete" tabindex="-1">Game Complete!</h3>';
+return;
+}
+if(s.phase==='answer'){
+if(mode===0){
+  content+='<p>Listen and choose the podcast style.</p>'+audioPanel(s);
+  content+='<strong>Which podcast style is this?</strong>'+choices(s.options.map(i=>[i,styles[i]]),'answer');
+  if(level)content+='<strong>What is this podcast about?</strong>'+choices(s.topicOrder.map(i=>[i,s.topics[i]]),'topic');
+}
+if(mode===1)content+='<h3>'+safe(q[0])+'</h3>'+fixDialogue(q)+choices(s.options.map(i=>[i,q[2][i]]),'answer');
+if(mode===2){content+='<h3>'+safe(q[0])+'</h3><p>Listen first. Then put the cards in order.</p>'+audioPanel(s);if(s.heard){content+='<p>Tap the cards in order. Selected '+s.order.length+' / '+q[1].length+'</p><div class="'+(s.errors.order?'wrong-order':'')+'">'+(s.errors.order?'<p role="status">Check the order and try again.</p>':'')+'<div class="answers">'+s.cards.filter(i=>!s.order.includes(i)).map(i=>btn(scriptCard(q,i),'chooseCard('+i+')')).join('')+'</div><ol>'+s.order.map(i=>'<li>'+scriptCard(q,i)+'</li>').join('')+'</ol>'+(s.errors.order?'':btn('Start Over','selectValue(\'order\',[])'))+'</div>';if(level)content+='<p><strong>Choose an ending.</strong></p>'+choices(s.options.map(i=>[i,q[2][i]]),'answer')}}
+const ready=mode===2?s.heard&&s.order.length===q[1].length&&(!level||s.answer!==null):s.answer!==null&&(!(mode===0&&level)||s.topic!==null);
+content+='<div class="row question-actions">'+btn('Check Answer','submitAnswer()','primary check-answer',!ready||s.playing)+(Object.values(s.errors).some(Boolean)?btn('Try Again','retryAnswer()','retry-prompt'):'')+btn('Skip to Next','skip()','skip-next',!canSkip())+'</div>'+(!canSkip()?'<p role="status">No more questions to skip to.</p>':'')
+}else{
+if(s.phase==='reward')content+='<div class="feedback reward-message" role="status"><h3>Great Job! Pick a bonus game.</h3></div>';
+content+=answerTranscript(s);
+if(s.phase==='reward'||s.points)content+=rewardMarkup(s);
+if(s.phase==='reward'&&s.bonus===null)content+='<div class="bonus-next">'+btn('Next Question','next()','primary next-question')+'</div>';
+if(s.phase==='done'){
+  if(s.points)content+='<h3 role="status" class="points">'+safe(teamById(s.team).name)+' earns '+s.points+(s.points===1?' point!':' points!')+'</h3>';
+  content+=btn('Next Question','next()','primary next-question');
+}
+}
+screen.innerHTML=content;
+const pull=screen.querySelector('.pull');
+const stage=screen.querySelector('.scene');
+if(pull&&stage&&!pull.disabled){
+  let x,y;
+  stage.onpointerdown=e=>{x=e.clientX;y=e.clientY;stage.setPointerCapture(e.pointerId)};
+  stage.onpointerup=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>12){sound();operate()}};
+}
+}
+function answerTranscript(s){
+  const q=s.question;
+  let lines;
+  if(mode===0){
+    const styleAnswer=['It’s an interview podcast.','It’s a solo podcast.','It’s a co-hosted podcast.'];
+    lines=q[1].flat().map((line,i)=>{const person=q[0]===1?0:i%2;return bubble(line,names[person],person)}).join('');
+    if(s.topics)lines+='<p><strong>Topic:</strong> '+safe(s.topics[0])+'</p>';
+    lines+='<p class="transcript-answer">'+styleAnswer[q[0]]+'</p>';
+  }else if(mode===1){
+    lines=fixLines(q).map(({role,text,person})=>bubble(text,role,person,'',q[2][0])).join('');
+  }else{
+    const solo=q[0].startsWith('Solo');
+    const coHosted=q[0].startsWith('Co-hosted');
+    const transcriptLine=(text,index)=>{
+      const {role,person}=scriptSpeaker(q,index);
+      const label=solo?'Host':coHosted?'Host '+(person+1):role;
+      return bubble(text,label,person);
+    };
+    lines=q[1].map(transcriptLine).join('');
+    if(q[2])lines+=transcriptLine(q[2][0],0);
+  }
+  const soloLayout=(mode===2&&q[0].startsWith('Solo'))||(mode===1&&isBreakTimeSolo(q));
+  return '<h3>Transcript and Answer</h3><div class="comic'+(mode===2?' shuffle-transcript':'')+(soloLayout?' solo-transcript':'')+'">'+lines+'</div>';
+}
+function retryAnswer(){
+  const s=state;
+  if(s.phase!=='answer'||!Object.values(s.errors).some(Boolean))return;
+  stop();
+  s.playing=false;
+  if(s.errors.answer)s.answer=null;
+  if(s.errors.topic)s.topic=null;
+  if(s.errors.order)s.order=[];
+  s.errors={};
+  render();
+  screen.querySelector('.answers button, .script-card')?.focus();
+}
+function submitAnswer(){
+  const s=state,q=s.question;
+  if(s.phase!=='answer'||s.playing)return;
+  const ordered=s.order.length===q[1].length;
+  const needsChoice=mode!==2||level;
+  if((needsChoice&&s.answer===null)||(mode===0&&level&&s.topic===null)||(mode===2&&(!s.heard||!ordered)))return;
+  stop();
+  s.errors={
+    answer:needsChoice&&s.answer!==(mode===0?q[0]:0),
+    topic:mode===0&&level===1&&s.topic!==0,
+    order:mode===2&&!s.order.every((card,index)=>card===index)
+  };
+  if(Object.values(s.errors).some(Boolean)){
+    playCue(incorrectAudio);
+    render();
+    if(!reducedMotion())screen.querySelectorAll('.wrong-choice, .wrong-order').forEach(el=>el.classList.add('error-shake'));
+    screen.querySelector('.wrong-choice, .wrong-order button')?.focus();
+    return;
+  }
+  s.phase='reward';
+  playCue(correctAudio);
+  render();
+}
+function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+const bonusTimers=new Set();
+function scheduleBonus(callback,ms){
+  const timer=setTimeout(()=>{bonusTimers.delete(timer);callback()},ms);
+  bonusTimers.add(timer);
+}
+function cancelBonusTimers(){
+  bonusTimers.forEach(timer=>clearTimeout(timer));
+  bonusTimers.clear();
+}
+function waitForMotion(callback,ms){scheduleBonus(callback,reducedMotion()?0:ms)}
+const effects={
+  slide:[190,590,.19,'triangle'], meter:[610,660,.052,'sine'], settle:[760,980,.13,'sine'],
+  launch:[950,215,.31,'triangle'], land:[260,105,.085,'triangle'],
+  tick:[480,230,.033,'triangle'], rattle:[680,380,.056,'triangle'],
+  drop:[310,125,.14,'triangle'], pop:[230,870,.105,'sine']
+};
+function playEffect(key){
+  if(!soundOn||!window.AudioContext)return;
+  try{
+    audioContext??=new window.AudioContext();
+    if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+    const [from,to,length,type]=effects[key];
+    const time=audioContext.currentTime;
+    const voice=audioContext.createOscillator(),volume=audioContext.createGain();
+    voice.type=type;
+    voice.frequency.setValueAtTime(from,time);
+    voice.frequency.exponentialRampToValueAtTime(to,time+length);
+    volume.gain.setValueAtTime(.001,time);
+    volume.gain.exponentialRampToValueAtTime(.14,time+.009);
+    volume.gain.exponentialRampToValueAtTime(.001,time+length);
+    voice.connect(volume).connect(audioContext.destination);
+    voice.start(time);
+    voice.stop(time+length);
+  }catch{}
+}
+function bonusEffect(s,step,key,ms=0){
+  if(!soundOn)return;
+  const play=()=>{if(state===s&&s.phase==='reward'&&s.step===step)playEffect(key)};
+  if(ms===0)play();
+  else if(!reducedMotion())scheduleBonus(play,ms);
+}
+function playSpinEffects(s){
+  if(s.bonus===0){
+    bonusEffect(s,2,'slide');
+    [180,300,420,540,660,780,900,1020,1140].forEach(ms=>bonusEffect(s,2,'meter',ms));
+  }else if(s.bonus===1){
+    bonusEffect(s,2,'launch');
+  }else if(s.bonus===2){
+    const sectors=16-s.pendingPoints;
+    for(let i=0;i<sectors;i++){
+      const progress=(i+.5)/sectors;
+      bonusEffect(s,2,'tick',Math.round(1200*(1-Math.sqrt(1-progress))));
+    }
+  }else{
+    bonusEffect(s,2,'pop');
+  }
+}
+function operate(){
+  const s=state;
+  if(s.phase!=='reward'||s.step!==0||s.bonus===null)return;
+  s.pendingPoints=Math.floor(Math.random()*5)+1;
+  if(s.bonus!==3){award();return}
+  s.step=3;
+  render();
+  [135,285,435,585,720].forEach(ms=>bonusEffect(s,3,'rattle',ms));
+  waitForMotion(()=>{
+    if(state!==s||s.phase!=='reward')return;
+    s.step=1;
+    playEffect('drop');
+    render();
+    screen.querySelector('.open-capsule')?.focus();
+  },1300);
+}
+function award(){
+  const s=state;
+  if(s.phase!=='reward'||!s.pendingPoints||s.step!==(s.bonus===3?1:0))return;
+  s.step=2;
+  render();
+  playSpinEffects(s);
+  waitForMotion(()=>{
+    if(state!==s||s.phase!=='reward')return;
+    s.points=s.pendingPoints;
+    s.team=active;
+    teamById(s.team).score+=s.points;
+    s.phase='done';
+    if(s.bonus===1)playEffect('land');
+    if(s.bonus===0)playEffect('settle');
+    scheduleBonus(()=>sound('reward'),s.bonus<2?130:0);
+
+    showBoard();
+    render();
+    screen.querySelector('.next-question')?.focus();
+  },s.bonus===3?800:1250);
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload()});
+home();
+</script>
+</body></html>
